@@ -677,23 +677,21 @@ func inspect(r remoteRunner, in vehicleInput, gatewayCheck func(string, string) 
 	versionFile, _ := r.run("cat /opt/sys/etc/nbt_version.txt", nil, 1024)
 	detected := firmwareName(string(versionFile))
 	entered := firmwareName(in.Version)
-	if in.Version != "" && !strings.EqualFold(in.Version, entered) {
+	if in.Version == "" {
+		result.Version = detected
+		result.Result = "Enter the iDrive version: the full NBTevo code shown in iDrive (for example NBTevo_V20153I)."
+		return result
+	}
+	if !strings.EqualFold(in.Version, entered) {
 		result.Result = "Enter the full NBTevo code shown on iDrive."
 		return result
 	}
-	if detected != "" && entered != "" && entered != detected {
+	if detected != "" && entered != detected {
 		result.Version = detected
 		result.Result = "The entered version differs from the version reported over SSH."
 		return result
 	}
-	result.Version = detected
-	if result.Version == "" {
-		result.Version = entered
-	}
-	if result.Version == "" {
-		result.Result = "The head unit did not expose the screen version over SSH. Enter the full code shown in iDrive and check again."
-		return result
-	}
+	result.Version = entered
 	profile, ok := profiles[result.Version]
 	if !ok {
 		result.Result = "This firmware is outside this three-car preview. Installation is disabled."
@@ -721,24 +719,23 @@ func inspect(r remoteRunner, in vehicleInput, gatewayCheck func(string, string) 
 		result.screen = readPanel(display)
 	}
 	result.Display = result.screen.String()
-	if in.DisplayResolution != "" {
-		selected := manualPanel(in.DisplayResolution)
-		if !selected.supported() {
-			result.Result = "Choose a supported manual resolution. Custom layouts require 800–1920 pixels wide, 480–720 high, and an aspect ratio between 5:3 and 3:1."
-			return result
-		}
-		if result.screen != (panel{}) && result.screen != selected {
-			result.Result = "The manual resolution differs from the active iDrive resolution. Choose the detected resolution or use Automatic."
-			return result
-		}
-		result.screen = selected
-		result.Display = result.screen.String() + " (manual selection)"
-		if !selected.automatic() {
-			result.Display += " · Experimental layout"
-		}
-	} else if !result.screen.automatic() {
-		result.Result = "Choose the known iDrive resolution manually, then check compatibility again."
+	if in.DisplayResolution == "" {
+		result.Result = "Choose the iDrive display resolution, then check compatibility again."
 		return result
+	}
+	selected := manualPanel(in.DisplayResolution)
+	if !selected.supported() {
+		result.Result = "Choose a supported resolution. Custom layouts require 800–1920 pixels wide, 480–720 high, and an aspect ratio between 5:3 and 3:1."
+		return result
+	}
+	if result.screen != (panel{}) && result.screen != selected {
+		result.Result = "The chosen resolution differs from the active iDrive resolution (" + result.Display + "). Choose that one."
+		return result
+	}
+	result.screen = selected
+	result.Display = selected.String()
+	if !selected.known() {
+		result.Display += " · Experimental layout"
 	}
 	coding, _ := r.run(`for f in /var/opt/conn/carplay/carplay.ini /fs/sda1/opt/conn/carplay/carplay.ini; do if test -r "$f"; then sed -n '/^#Coded is:/p' "$f"; break; fi; done`, nil, 1024)
 	result.Touch = "Touch coding unknown. Use the iDrive controller to navigate."

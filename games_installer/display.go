@@ -35,7 +35,8 @@ func (p panel) String() string {
 	return fmt.Sprintf("%d × %d", p.width, p.height)
 }
 
-func (p panel) automatic() bool {
+// known: the resolutions Game Room's layout has been made for. Others get an experimental, scaled layout.
+func (p panel) known() bool {
 	return p == (panel{1280, 480}) || p == (panel{1440, 540}) || p == (panel{800, 480})
 }
 

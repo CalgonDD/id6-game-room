@@ -13,7 +13,7 @@ import (
 type savedConnection struct {
 	Head, Gateway, Version string
 	PasswordProtected      string // base64 of CryptProtectData output
-	// Display is the resolution choice: "" (auto), "800x480", "1280x480",
+	// Display is the resolution choice (required): "800x480", "1280x480",
 	// "1440x540", "1920x720" or "custom" with Width/Height.
 	Display       string `json:",omitempty"`
 	Width, Height int    `json:",omitempty"`

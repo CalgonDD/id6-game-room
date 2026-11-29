@@ -724,7 +724,6 @@ async function boot() {
     }
     setStatus(t("statusLoadedSaved"));
   } else {
-    document.querySelector('input[name="res"][value=""]').checked = true;
     setStatus(t("statusWelcome"));
   }
   updateButtonStates();

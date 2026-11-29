@@ -107,13 +107,22 @@ func (r identifyOnly) run(cmd string, _ []byte, _ int) ([]byte, error) {
 
 func TestUnsupportedFirmwareStopsBeforePayloadCheck(t *testing.T) {
 	for _, version := range []string{"NBTevo_H16205L", "NBTevo_M17345I", "NBTevo_N18032I", "NBTevo_Z24000I"} {
-		got := inspect(identifyOnly{version, t}, vehicleInput{}, checkGateway)
+		got := inspect(identifyOnly{version, t}, vehicleInput{Version: version}, checkGateway)
 		if got.Ready || got.Version != version || !strings.Contains(got.Result, "outside") {
 			t.Errorf("%s: %+v", version, got)
 		}
 	}
 	got := inspect(identifyOnly{"NBTevo_N18092I", t}, vehicleInput{Version: "NBTevo_Y24073J"}, checkGateway)
 	if got.Ready || !strings.Contains(got.Result, "differs") {
+		t.Fatal(got)
+	}
+	// The iDrive version is required, even when the head unit reports one.
+	got = inspect(identifyOnly{"NBTevo_V20153I", t}, vehicleInput{}, checkGateway)
+	if got.Ready || got.Version != "NBTevo_V20153I" || !strings.Contains(got.Result, "Enter the iDrive version") {
+		t.Fatal(got)
+	}
+	got = inspect(identifyOnly{"NBTevo_V20153I", t}, vehicleInput{Version: "V20153I"}, checkGateway)
+	if got.Ready || !strings.Contains(got.Result, "full NBTevo code") {
 		t.Fatal(got)
 	}
 }
@@ -367,10 +376,10 @@ func TestInspectionRequiresMatchingFrameworksAndActivePanel(t *testing.T) {
 	saved := profiles[version]
 	profiles[version] = frameworkPair{digest(fixture.app), digest(fixture.core)}
 	defer func() { profiles[version] = saved }()
-	input := vehicleInput{Head: "169.254.21.10", Gateway: "169.254.21.3"}
+	input := vehicleInput{Head: "169.254.21.10", Gateway: "169.254.21.3", Version: version, DisplayResolution: "1440x540"}
 	reportsHead := func(_, _ string) (string, error) { return input.Head, nil }
 	got := inspect(fixture, input, reportsHead)
-	if !got.Ready || got.screen != (panel{1440, 540}) || !strings.Contains(got.Touch, "Touch coded") {
+	if !got.Ready || got.screen != (panel{1440, 540}) || got.Display != "1440 × 540" || !strings.Contains(got.Touch, "Touch coded") {
 		t.Fatal(got)
 	}
 	mismatch := fixture
@@ -378,12 +387,23 @@ func TestInspectionRequiresMatchingFrameworksAndActivePanel(t *testing.T) {
 	if got := inspect(mismatch, input, reportsHead); got.Ready || !strings.Contains(got.Result, coreFramework) {
 		t.Fatal(got)
 	}
+	// No resolution chosen: refused, even when the car reports a known one (there is no Automatic).
+	input.DisplayResolution = ""
+	if got := inspect(fixture, input, reportsHead); got.Ready || got.Display != "1440 × 540" || !strings.Contains(got.Result, "Choose the iDrive display resolution") {
+		t.Fatal(got)
+	}
+	// No iDrive version: refused.
+	noVersion := input
+	noVersion.Version, noVersion.DisplayResolution = "", "1440x540"
+	if got := inspect(fixture, noVersion, reportsHead); got.Ready || !strings.Contains(got.Result, "Enter the iDrive version") {
+		t.Fatal(got)
+	}
 	fixture.display = ""
 	if got := inspect(fixture, input, reportsHead); got.Ready || got.Display != "Unknown" {
 		t.Fatal(got)
 	}
 	input.DisplayResolution = "1280x480"
-	if got := inspect(fixture, input, reportsHead); !got.Ready || got.screen != (panel{1280, 480}) || !strings.Contains(got.Display, "manual") {
+	if got := inspect(fixture, input, reportsHead); !got.Ready || got.screen != (panel{1280, 480}) || got.Display != "1280 × 480" {
 		t.Fatal(got)
 	}
 	if got := inspect(mismatch, input, reportsHead); got.Ready {
@@ -401,6 +421,10 @@ func TestInspectionRequiresMatchingFrameworksAndActivePanel(t *testing.T) {
 	if got := inspect(fixture, input, reportsHead); got.Ready || got.Display != "1920 × 720" {
 		t.Fatal(got)
 	}
+	input.DisplayResolution = "1280x480"
+	if got := inspect(fixture, input, reportsHead); got.Ready || !strings.Contains(got.Result, "(1920 × 720)") {
+		t.Fatal(got)
+	}
 	fixture.display = ""
 	input.DisplayResolution = "1600x600"
 	if got := inspect(fixture, input, reportsHead); !got.Ready || got.screen != (panel{1600, 600}) {
@@ -410,7 +434,7 @@ func TestInspectionRequiresMatchingFrameworksAndActivePanel(t *testing.T) {
 	if got := inspect(fixture, input, reportsHead); got.Ready || !strings.Contains(got.Result, "aspect ratio") {
 		t.Fatal(got)
 	}
-	input.DisplayResolution = ""
+	input.DisplayResolution = "800x480"
 	fixture.display = "- resolution: x=800, y=480\n"
 	if got := inspect(fixture, input, reportsHead); !got.Ready || got.screen != (panel{800, 480}) {
 		t.Fatal(got)
