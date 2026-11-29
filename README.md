@@ -20,13 +20,13 @@ Everything runs on the head unit itself (QNX 6.5, ARM Cortex-A15, PowerVR SGX544
 
 ## Download and check it
 
-Get `ID6-Game-Room-Installer-v34-Windows-x64.exe` from the [Releases](../../releases) page. Before running it, check it is the file built from this source. In PowerShell:
+Get `ID6-Game-Room-Installer-v34.1-Windows-x64.exe` from the [Releases](../../releases) page. Before running it, check it is the file built from this source. In PowerShell:
 
 ```powershell
-Get-FileHash .\ID6-Game-Room-Installer-v34-Windows-x64.exe -Algorithm SHA256
+Get-FileHash .\ID6-Game-Room-Installer-v34.1-Windows-x64.exe -Algorithm SHA256
 ```
 
-The result must be `A02129F32E388D91740F8301E402AD926579D47DF3C36D493EC3F1F71EB2191E`. If it is not, don't run it.
+The result must be `77B2403EDE06153E47EA94FA07DAC8AC262A2A02908FB2920760928EC7700AD2`. If it is not, don't run it.
 
 You don't have to take that on trust: [docs/SAFETY.md](docs/SAFETY.md) explains how to rebuild the installer from this repository and get the same file, and what it does to your car.
 
@@ -43,7 +43,7 @@ You don't have to take that on trust: [docs/SAFETY.md](docs/SAFETY.md) explains 
 ## Install
 
 1. Park, keep iDrive awake, and connect the PC to the car with the ENET cable. Enable temporary SSH (for example with the [Bavarian SSH Client](https://ssh.bavarian-aa.uk/)).
-2. Run the installer and press **Find car**. Enter the root SSH password. Check the SSH fingerprint it shows before you trust it.
+2. Run the installer and press **Find car**. Enter the root SSH password, the iDrive version (the full `NBTevo_…` code shown in iDrive) and choose the iDrive screen resolution. Check the SSH fingerprint it shows before you trust it.
 3. Press **Install**. The installer backs up anything it replaces, copies Game Room to the head unit and checks every file afterwards.
 4. Restart iDrive (hold the volume/power knob) while parked. Game Room appears under **My Vehicle**.
 5. To add your own games, use **Your games** in the installer. Restarting iDrive closes the temporary SSH access, so enable it again first. Supported files:

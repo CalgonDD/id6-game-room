@@ -2,13 +2,13 @@
 
 ## 1. Check the download is the published one
 
-The release installer is `ID6-Game-Room-Installer-v34-Windows-x64.exe`. Its SHA-256 is:
+The release installer is `ID6-Game-Room-Installer-v34.1-Windows-x64.exe`. Its SHA-256 is:
 
 ```
-a02129f32e388d91740f8301e402ad926579d47df3c36d493ec3f1f71eb2191e
+77b2403ede06153e47ea94fa07dac8ac262a2a02908fb2920760928ec7700ad2
 ```
 
-In PowerShell, `Get-FileHash .\ID6-Game-Room-Installer-v34-Windows-x64.exe` must print that value (in capitals). Some chat apps flag or rewrite `.exe` files, so download it from GitHub directly.
+In PowerShell, `Get-FileHash .\ID6-Game-Room-Installer-v34.1-Windows-x64.exe` must print that value (in capitals). Some chat apps flag or rewrite `.exe` files, so download it from GitHub directly.
 
 ## 2. Rebuild the installer and compare
 
@@ -22,10 +22,10 @@ The Windows installer is a plain Go program. Rebuilding it from this repository 
 
    ```sh
    GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=vendor -trimpath -buildvcs=false \
-     "-ldflags=-s -w -H windowsgui -X 'main.buildLabel=Game Room v34'" -o rebuilt.exe .
+     "-ldflags=-s -w -H windowsgui -X 'main.buildLabel=Game Room v34.1'" -o rebuilt.exe .
    ```
 
-4. `sha256sum rebuilt.exe` gives `a02129f3…191e`, the same as the release. This was checked before publishing, both from a git clone of this repository and from the release's source archive.
+4. `sha256sum rebuilt.exe` gives `77b2403e…0ad2`, the same as the release. This was checked before publishing, both from a git clone of this repository and from the release's source archive.
 
    `-buildvcs=false` stops Go from writing the git commit into the `.exe`. The repository's `.gitattributes` keeps git from changing line endings when you clone it (Git for Windows does that by default), so the sources match byte for byte.
 
