@@ -1,0 +1,2 @@
+Game Room now installs on 27 iDrive versions. Before, it was 3.
+Cars that don't show their iDrive version can be used too, when their iDrive files match a supported version.

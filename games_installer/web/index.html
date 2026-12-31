@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ID6 Game Room Installer</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-theme="dark" class="unagreed">
+<div id="menubar" class="menubar">
+  <svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 7h9a5 5 0 0 1 4.900 4l.9 4.600a2.500 2.500 0 0 1-4.400 2L15.800 15H8.200l-2.100 2.600a2.500 2.500 0 0 1-4.400-2L2.600 11a5 5 0 0 1 4.900-4zM8 9.500v3M6.500 11h3M15 10h.01M17 12h.01"/></svg>
+  <div class="brand">
+    <span class="brand-title">ID6 Game Room Installer</span>
+    <span class="brand-sub"><span data-i18n="madeBy"></span> &middot; <a href="https://github.com/CalgonDD/id6-game-room" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://www.instagram.com/gyat_m240" target="_blank" rel="noopener">Instagram</a> <a class="support" href="https://tr.ee/0GkPgJ-oIo" target="_blank" rel="noopener" data-i18n="supportMe"></a></span>
+  </div>
+  <div class="top-actions">
+    <div class="menu" id="menu-language">
+      <button class="top-btn menu-btn" data-i18n-title="menuLanguage">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9s.5-6 3.500-9z"/></svg>
+        <span id="language-name"></span><i class="caret"></i>
+      </button>
+      <div class="menu-drop"><div id="language-list"></div></div>
+    </div>
+    <button class="top-btn" id="action-theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="sun" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg>
+      <span class="long" id="theme-name"></span>
+    </button>
+  </div>
+</div>
+
+<main class="shell" id="main" inert>
+
+  <aside class="car-panel">
+    <h2 data-i18n="carTitle"></h2>
+    <span class="pill" id="car-state"></span>
+    <p class="hint" id="car-empty" data-i18n="carEmpty"></p>
+    <dl class="car-facts" id="car-facts" hidden>
+      <div id="car-version-row"><dt data-i18n="labelVersion"></dt><dd id="car-version"></dd></div>
+      <div id="car-screen-row"><dt data-i18n="carScreen"></dt><dd id="car-screen"></dd></div>
+      <div id="car-space-row"><dt data-i18n="carSpace"></dt><dd><div class="space-bar"><i id="car-space-fill"></i></div><small id="car-space"></small></dd></div>
+    </dl>
+    <h3 class="tools-title" data-i18n="toolsBtn"></h3>
+    <div class="car-actions">
+      <button class="btn tool" id="action-open-diag">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5.500H6V21h12V5.500h-3M9 12h6M9 16h4"/></svg>
+        <span><b data-i18n="pullDiagnostics"></b><small data-i18n="pullDiagnosticsSub"></small></span>
+      </button>
+      <button class="btn tool tool-danger" id="action-uninstall-all">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5"/></svg>
+        <span><b data-i18n="uninstallAll"></b><small>Game Room</small></span>
+      </button>
+      <button class="btn tool" id="action-delete-backups">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM5.500 9v10h13V9M10 13h4"/></svg>
+        <span><b data-i18n="deleteBackups"></b><small data-i18n="deleteBackupsSub"></small></span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="steps-area">
+    <!-- The steps are buttons: adding your own games later needs no new install. -->
+    <nav class="stepper" id="stepper">
+      <button data-step="1" data-i18n="stepConnect"></button>
+      <button data-step="2" data-i18n="nextInstall"></button>
+      <button data-step="3" data-i18n="sectionYours"></button>
+    </nav>
+
+    <section class="pane" id="step-connect" data-pane="1">
+      <h1 data-i18n="connectTitle"></h1>
+      <ol class="numbered">
+        <li><span data-i18n="connectStep1"></span><button class="btn how" data-how="plug" data-i18n="showHow"></button></li>
+        <li><span data-i18n="connectStep2"></span><button class="btn how" data-how="unlock" data-i18n="showHow"></button></li>
+        <li><span data-i18n="connectStep3"></span></li>
+      </ol>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-big" id="action-find" data-i18n="findCar"></button>
+        <a class="link" id="guide-link" href="https://github.com/CalgonDD/id6-game-room#install" target="_blank" rel="noopener" data-i18n="guideLink"></a>
+      </div>
+    </section>
+
+    <section class="pane" data-pane="2" hidden>
+      <h1>Game Room</h1>
+      <p class="lead" data-i18n="subtitle"></p>
+      <button class="btn btn-primary btn-big" id="action-install" data-i18n="nextInstall"></button>
+    </section>
+
+    <section class="pane" data-pane="3" hidden>
+      <h1 data-i18n="sectionYours"></h1>
+      <p class="hint" data-i18n="yoursHint"></p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="action-choose-files" data-i18n="chooseFiles"></button>
+        <button class="btn" id="action-choose-folder" data-i18n="chooseFolder"></button>
+      </div>
+      <div class="games-grid">
+      <div class="box" id="yours-checked-group" hidden>
+        <div class="box-title" data-i18n="yoursChecked"></div>
+        <div class="check-list own-list" id="yours-checked"></div>
+        <p class="hint" id="yours-skipped" hidden></p>
+        <button class="btn btn-primary" id="action-add-games" data-i18n="addGames"></button>
+      </div>
+      <div class="box">
+        <div class="box-title" data-i18n="carGamesTitle"></div>
+        <div class="check-list own-list" id="car-games"></div>
+        <div class="btn-row">
+          <button class="btn" id="action-list-games" data-i18n="listGames"></button>
+          <button class="btn btn-danger" id="action-remove-games" data-i18n="removeGames"></button>
+          <button class="btn" id="action-delete-states" data-i18n="deleteStates"></button>
+        </div>
+        <p class="hint" data-i18n="statesHint"></p>
+      </div>
+      </div>
+    </section>
+
+    <!-- Any step or tool can need these, so they stay with the status, not in a step. -->
+    <div class="panel" id="panel-recover" hidden>
+      <p class="hint" data-i18n="recoverHint"></p>
+      <div class="btn-row">
+        <button class="btn" id="action-recover" data-i18n="recoverBtn"></button>
+        <button class="btn" id="action-unlock-empty" data-i18n="unlockEmptyBtn" hidden></button>
+      </div>
+    </div>
+    <section class="status-box" id="card-status">
+      <div class="spinner" id="spinner" hidden></div>
+      <pre id="status-text" class="status-text" role="status"></pre>
+    </section>
+
+      <details class="dropdown advanced" id="advanced" data-pane="1">
+        <summary><span data-i18n="advancedTitle"></span></summary>
+        <div class="field-grid">
+          <label data-i18n="labelGateway"></label>
+          <select id="field-detected"></select>
+          <label data-i18n="labelHeadIp"></label>
+          <input type="text" id="field-head" autocomplete="off" spellcheck="false">
+          <label data-i18n="labelGatewayIp"></label>
+          <input type="text" id="field-gateway" autocomplete="off" spellcheck="false">
+          <label data-i18n="labelPassword"></label>
+          <input type="password" id="field-password" autocomplete="off">
+          <label data-i18n="labelVersion"></label>
+          <input type="text" id="field-version" autocomplete="off" spellcheck="false" data-i18n-placeholder="autoPlaceholder">
+        </div>
+        <label class="check" id="check-remember" title="">
+          <input type="checkbox" id="field-remember">
+          <span data-i18n="rememberLabel"></span>
+        </label>
+        <div class="subgroup">
+          <div class="subgroup-title" data-i18n="resolutionTitle"></div>
+          <p class="hint" data-i18n="resolutionAuto"></p>
+          <div class="radio-list" id="resolution-list">
+            <label class="radio"><input type="radio" name="res" value="800x480"><span data-i18n="res800"></span></label>
+            <label class="radio"><input type="radio" name="res" value="1280x480"><span data-i18n="res1280"></span></label>
+            <label class="radio"><input type="radio" name="res" value="1440x540"><span data-i18n="res1440"></span></label>
+            <label class="radio"><input type="radio" name="res" value="1920x720"><span data-i18n="res1920"></span></label>
+            <label class="radio"><input type="radio" name="res" value="custom"><span data-i18n="resCustom"></span></label>
+          </div>
+          <div class="field-grid" id="custom-size" hidden>
+            <label data-i18n="labelWidth"></label>
+            <input type="number" id="field-width" min="800" max="1920" step="1">
+            <label data-i18n="labelHeight"></label>
+            <input type="number" id="field-height" min="480" max="720" step="1">
+          </div>
+        </div>
+        <button class="btn btn-primary" id="action-inspect" data-i18n="nextCheck"></button>
+      </details>
+  </div>
+</main>
+
+<!-- Show me how: pictures for the two things done outside this app. -->
+<div class="sheet-backdrop" id="how-sheet" hidden>
+  <div class="sheet how-sheet" role="dialog" aria-modal="true">
+    <div class="sheet-grip"></div>
+    <h2 id="how-title"></h2>
+    <div class="how-scroll">
+      <div data-how-page="plug">
+        <div class="how-pick"><button class="btn" data-plug-pick="cable" data-i18n="plugByCable"></button><button class="btn" data-plug-pick="wifi" data-i18n="plugByWifi"></button></div>
+        <div class="how-cards three" data-plug="cable">
+          <div class="how-card"><img src="looks/how-plug-1.jpg" alt=""><p><b>1</b><span data-i18n="plug1"></span></p></div>
+          <div class="how-card"><img src="looks/how-plug-2.jpg" alt=""><p><b>2</b><span data-i18n="plug2"></span></p></div>
+          <div class="how-card"><img src="looks/how-plug-3.jpg" alt=""><p><b>3</b><span data-i18n="plug3"></span></p></div>
+        </div>
+        <p class="hint" data-plug="cable" data-i18n="plugNote"></p>
+        <div class="how-cards four" data-plug="wifi">
+          <div class="how-card"><img src="looks/how-plug-wifi.jpg" alt=""><p><b>1</b><span data-i18n="plugW1"></span></p></div>
+          <div class="how-card"><img src="looks/how-plug-2.jpg" alt=""><p><b>2</b><span data-i18n="plug2"></span></p></div>
+          <div class="how-card"><img src="looks/how-plug-3.jpg" alt=""><p><b>3</b><span data-i18n="plug3"></span></p></div>
+          <div class="how-card"><img src="looks/how-plug-join.jpg" alt=""><p><b>4</b><span data-i18n="plugW4"></span></p></div>
+        </div>
+        <p class="hint" data-plug="wifi" data-i18n="plugNoteW"></p>
+      </div>
+      <div class="how-list" data-how-page="unlock">
+        <p class="diag-lead" data-i18n="unlockWhy"></p>
+        <div class="how-line"><p><b>1</b><span data-i18n="unlock1"></span></p><a class="btn" href="https://ssh.bavarian-aa.uk/" target="_blank" rel="noopener" data-i18n="unlockSite"></a></div>
+        <div class="how-line"><p><b>2</b><span data-i18n="unlock2"></span></p><img src="looks/how-win-1.jpg" alt=""></div>
+        <div class="how-line"><p><b>3</b><span data-i18n="unlock3"></span></p><img src="looks/how-win-2.jpg" alt=""></div>
+        <p class="diag-lead warn" data-i18n="unlockNote"></p>
+      </div>
+    </div>
+    <div class="btn-row diag-buttons">
+      <button class="btn btn-primary btn-big" id="how-next"></button>
+      <button class="btn btn-big" id="how-close" data-i18n="closeBtn"></button>
+    </div>
+  </div>
+</div>
+
+<!-- What happened, in plain words, and what to try. The installer's own words are behind "Technical details". -->
+<div class="sheet-backdrop" id="tell-sheet" hidden>
+  <div class="sheet tell-sheet" role="alertdialog" aria-modal="true" aria-labelledby="tell-title">
+    <div class="sheet-grip"></div>
+    <h2 id="tell-title"></h2>
+    <p class="diag-lead" id="tell-text"></p>
+    <h3 class="tell-do" id="tell-do" data-i18n="tellDo"></h3>
+    <ul class="tell-tips" id="tell-tips"></ul>
+    <p class="tell-car" id="tell-car"></p>
+    <div id="tell-choices"></div>
+    <details class="dropdown advanced" id="tell-more"><summary><span data-i18n="tellDetails"></span></summary><pre class="status-text" id="tell-raw"></pre></details>
+    <div class="btn-row diag-buttons">
+      <button class="btn btn-primary btn-big" id="tell-go"></button>
+      <button class="btn btn-big" id="tell-diag" data-i18n="pullDiagnostics"></button>
+      <button class="btn btn-big" id="tell-how" data-i18n="showHow"></button>
+      <button class="btn btn-big" id="tell-close"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="diag-sheet" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="diag-title">
+    <h2 id="diag-title" data-i18n="pullDiagnostics"></h2>
+    <p data-i18n="diagnosticsHint"></p>
+    <div class="check-list" id="diag-sections"></div>
+    <label class="check"><input type="checkbox" id="field-dump" checked><span data-i18n="diagDump"></span></label>
+    <div class="btn-row modal-actions">
+      <button class="btn" id="action-diag-close" data-i18n="closeBtn"></button>
+      <button class="btn btn-primary" id="action-diagnostics" data-i18n="pullDiagnostics"></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title"></h2>
+    <p id="modal-body"></p>
+    <div class="btn-row modal-actions">
+      <button class="btn" id="modal-cancel" data-i18n="modalCancel"></button>
+      <button class="btn btn-danger" id="modal-confirm" data-i18n="modalConfirm"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Terms: the first thing shown, once for every installer version. The language menu above stays usable. -->
+<div class="risk-backdrop" id="risk-box" hidden>
+  <div class="risk" role="dialog" aria-modal="true" aria-labelledby="risk-title">
+    <h2 id="risk-title" data-i18n="riskTitle"></h2>
+    <p data-i18n="riskIntro"></p>
+    <p data-i18n="risk1"></p>
+    <p data-i18n="risk2"></p>
+    <p data-i18n="risk3"></p>
+    <p data-i18n="risk4"></p>
+    <div class="btn-row">
+      <button class="btn btn-primary btn-big" id="action-risk-agree" data-i18n="riskAgree"></button>
+      <button class="btn btn-big" id="action-risk-disagree" data-i18n="riskDisagree"></button>
+    </div>
+  </div>
+</div>
+<!-- What's new (whatsnew.txt): once, right after the terms of a new version. -->
+<div class="risk-backdrop" id="news-box" hidden>
+  <div class="risk" role="dialog" aria-modal="true" aria-labelledby="news-title">
+    <h2 id="news-title" data-i18n="newsTitle"></h2>
+    <ul id="news-list"></ul>
+    <div class="btn-row">
+      <button class="btn btn-primary btn-big" id="action-news-close" data-i18n="closeBtn"></button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
